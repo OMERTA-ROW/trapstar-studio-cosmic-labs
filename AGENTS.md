@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Midas AI chat lives in src/routes/workspace.tsx with no backend; it shows a "Not configured" status and system notices instead of replies. Why: user requires unconfigured AI to be clearly distinguished from live functionality.
+- Site header/footer are in src/components/site-chrome.tsx, rendered from __root.tsx. Why: single shared layout.
