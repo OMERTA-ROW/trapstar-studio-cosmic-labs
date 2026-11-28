@@ -1,3 +1,5 @@
+import type { Research } from "./midas";
+
 export const departments = [
   {
     slug: "film-production",
@@ -120,6 +122,7 @@ export type Project = {
   assets: Asset[];
   motions: Motion[];
   plans: Planning[];
+  research?: Research;
 };
 export type ProductionState = { projects: Project[] };
 export function createProject(name: string, department: string): Project {

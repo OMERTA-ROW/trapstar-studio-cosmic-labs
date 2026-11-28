@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode, type FormEvent } from "react";
 import { Download, Plus, Save, Upload, ArrowUpRight } from "lucide-react";
 import { Button } from "./ui/button";
+import { midasMission } from "@/lib/midas";
 import {
   createProject,
   departments,
@@ -785,9 +786,11 @@ export function MotionPanel({
 export function MidasPanel({
   project,
   save,
+  openLab,
 }: {
   project: Project;
   save: (project: Project) => Promise<void>;
+  openLab: () => void;
 }) {
   const [direction, setDirection] = useState("");
   const [concept, setConcept] = useState("");
@@ -798,11 +801,15 @@ export function MidasPanel({
   return (
     <section className="space-y-5">
       <div className="flex flex-wrap justify-between gap-3">
-        <h2 className="panel-title">Midas · Creative direction</h2>
+        <h2 className="panel-title">Midas · R&D & creative direction</h2>
         <span className="text-sm text-warning" data-testid="ai-status">
           AI not configured
         </span>
       </div>
+      <p className="text-muted-foreground">{midasMission.purpose}</p>
+      <Button variant="outline" onClick={openLab}>
+        Open Simulation Lab <ArrowUpRight />
+      </Button>
       <Notice>
         Planning only. No AI requests or generated media. Your direction, motion concepts,
         storyboard, transitions, effects and audio concepts are saved with this project.
@@ -976,6 +983,12 @@ export function ConnectionsPanel() {
           name: "Midas AI",
           local: "Human-directed planning worksheets and durable encrypted project context.",
           next: "After approving Cloud, connect a supported AI service using private server-side credentials. Text planning and media generation must be enabled and labelled separately.",
+        },
+        {
+          name: "Simulation adapters & compute",
+          local:
+            "Simulation Lab runs a bounded cannon-es sphere-drop, records external evidence and exports reviewed game/film package manifests. Agent-based economies and advanced physical domains remain specifications.",
+          next: "Open Simulation Lab → Knowledge & adapters for exact game-engine, Blender, Rokoko and scientific-solver requirements. Choose versions, authorized fixtures and a trusted execution bridge before connecting tools; no remote jobs or paid compute are active.",
         },
         {
           name: "Rendering & motion",

@@ -24,20 +24,22 @@ import {
 } from "@/lib/vault";
 import { downloadFile, type ProductionState, type Project } from "@/lib/production";
 import emblem from "@/assets/trapstar-emblem-sm.png";
+import { SimulationWorkspace } from "@/components/simulation-workspace";
 
 export const Route = createFileRoute("/workspace")({
   head: () => ({
     meta: [
-      { title: "Private Midas Production Workspace | Trapstar Studio Cosmic Labs" },
+      { title: "Private Midas Production & Simulation Workspace | Trapstar Studio Cosmic Labs" },
       {
         name: "description",
         content:
-          "An encrypted local production workspace for projects, briefs, shot lists, footage, motion packages and sound assets.",
+          "Encrypted local production and simulation R&D: projects, physics experiments, benchmarks, reviewed packages and scoped Midas research context.",
       },
       { property: "og:title", content: "Midas Production Workspace — Trapstar Studio Cosmic Labs" },
       {
         property: "og:description",
-        content: "Private production planning and local asset management.",
+        content:
+          "Private production, cross-domain simulation research, benchmarks and reviewed reusable packages.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -214,7 +216,16 @@ function Workspace() {
     </main>
   );
 }
-const tabs = ["Brief", "Shots", "Assets", "Motion", "Sound", "Midas", "Connections"] as const;
+const tabs = [
+  "Brief",
+  "Shots",
+  "Assets",
+  "Motion",
+  "Sound",
+  "Simulation Lab",
+  "Midas",
+  "Connections",
+] as const;
 type Tab = (typeof tabs)[number];
 function Unlocked({
   initial,
@@ -389,7 +400,16 @@ function Unlocked({
                 {tab === "Assets" && <AssetsPanel project={current} save={save} />}
                 {tab === "Motion" && <MotionPanel project={current} save={save} />}
                 {tab === "Sound" && <AssetsPanel project={current} save={save} soundOnly />}
-                {tab === "Midas" && <MidasPanel project={current} save={safeSave} />}
+                {tab === "Simulation Lab" && (
+                  <SimulationWorkspace project={current} save={safeSave} />
+                )}
+                {tab === "Midas" && (
+                  <MidasPanel
+                    project={current}
+                    save={safeSave}
+                    openLab={() => setTab("Simulation Lab")}
+                  />
+                )}
                 {tab === "Connections" && <ConnectionsPanel />}
               </div>
             </>
