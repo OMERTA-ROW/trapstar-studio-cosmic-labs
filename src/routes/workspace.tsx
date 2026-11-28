@@ -1,119 +1,409 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
-import { AlertTriangle, Send, Music4, FolderOpen, Gauge } from "lucide-react";
-import emblem from "../assets/trapstar-emblem-sm.png";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { LockKeyhole, UnlockKeyhole, Download, Upload, Plus, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  AssetsPanel,
+  BriefPanel,
+  ConnectionsPanel,
+  Field,
+  inputClass,
+  MidasPanel,
+  MotionPanel,
+  Notice,
+  ProjectCreator,
+  ShotsPanel,
+} from "@/components/production-panels";
+import {
+  createVault,
+  encryptState,
+  readVault,
+  unlockVault,
+  writeVault,
+  type Envelope,
+} from "@/lib/vault";
+import { downloadFile, type ProductionState, type Project } from "@/lib/production";
+import emblem from "@/assets/trapstar-emblem-sm.png";
 
 export const Route = createFileRoute("/workspace")({
   head: () => ({
     meta: [
-      { title: "Studio Workspace — Midas AI | Trapstar Studios" },
-      { name: "description", content: "The Trapstar Studios workspace with the Midas AI studio assistant." },
-      { property: "og:title", content: "Midas AI Workspace — Trapstar Studios" },
-      { property: "og:description", content: "Studio workspace with the Midas AI assistant." },
+      { title: "Private Midas Production Workspace | Trapstar Studio Cosmic Labs" },
+      {
+        name: "description",
+        content:
+          "An encrypted local production workspace for projects, briefs, shot lists, footage, motion packages and sound assets.",
+      },
+      { property: "og:title", content: "Midas Production Workspace — Trapstar Studio Cosmic Labs" },
+      {
+        property: "og:description",
+        content: "Private production planning and local asset management.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: Workspace,
 });
 
-type Msg = { role: "user" | "system"; text: string };
-
-const suggestions = ["Suggest a vocal chain for a dark trap record", "What BPM fits a melodic drill beat?", "Help me plan a mixing session"];
-
+type Session = { key: CryptoKey; salt: string; state: ProductionState };
 function Workspace() {
-  const [messages, setMessages] = useState<Msg[]>([]);
-  const [input, setInput] = useState("");
-
-  function send(text: string) {
-    const t = text.trim();
-    if (!t) return;
-    setMessages((m) => [
-      ...m,
-      { role: "user", text: t },
-      { role: "system", text: "Midas AI is not connected yet, so this message was not sent to any AI. Once the AI service is set up, real answers will appear here." },
-    ]);
-    setInput("");
-  }
-  function onSubmit(e: FormEvent) {
+  const [envelope, setEnvelope] = useState<Envelope>();
+  const [session, setSession] = useState<Session>();
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [setup, setSetup] = useState(false);
+  useEffect(() => {
+    readVault()
+      .then(setEnvelope)
+      .catch((e) => setError(e instanceof Error ? e.message : "Cannot open local vault."))
+      .finally(() => setReady(true));
+  }, []);
+  async function open(e: FormEvent) {
     e.preventDefault();
-    send(input);
+    setBusy(true);
+    setError("");
+    try {
+      if (envelope) {
+        const { key, state } = await unlockVault(envelope, password);
+        setSession({ key, state, salt: envelope.salt });
+      } else {
+        if (password !== confirm) throw new Error("Passphrases do not match.");
+        const { key, envelope: created } = await createVault(password);
+        await writeVault(created);
+        setEnvelope(created);
+        setSession({ key, salt: created.salt, state: { projects: [] } });
+      }
+      setPassword("");
+      setConfirm("");
+    } catch (e) {
+      setError(
+        envelope
+          ? "Unable to unlock. Check your passphrase and that the backup is intact."
+          : e instanceof Error
+            ? e.message
+            : "Could not create vault.",
+      );
+    } finally {
+      setBusy(false);
+    }
   }
-
+  async function restore(file: File | undefined) {
+    if (!file || envelope) return;
+    setBusy(true);
+    setError("");
+    try {
+      const candidate: Envelope = JSON.parse(await file.text());
+      const { key, state } = await unlockVault(candidate, password);
+      await writeVault(candidate);
+      setEnvelope(candidate);
+      setSession({ key, state, salt: candidate.salt });
+      setPassword("");
+      setConfirm("");
+    } catch {
+      setError(
+        "Backup could not be opened. Enter its original passphrase and select a valid encrypted vault backup.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
-    <main className="mx-auto grid min-h-screen max-w-7xl gap-6 px-5 pt-24 pb-12 lg:grid-cols-[260px_minmax(0,1fr)]">
-      <aside className="space-y-4">
-        <h1 className="font-display text-xl tracking-widest">WORKSPACE</h1>
-        {[
-          { icon: FolderOpen, label: "Projects", note: "Coming soon" },
-          { icon: Music4, label: "Sessions", note: "Coming soon" },
-          { icon: Gauge, label: "Midas AI", note: "Not configured" },
-        ].map(({ icon: Icon, label, note }) => (
-          <div key={label} className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3">
-            <span className="flex items-center gap-3 text-sm"><Icon className="h-4 w-4 text-primary-glow" />{label}</span>
-            <span className="text-xs text-muted-foreground">{note}</span>
-          </div>
-        ))}
-      </aside>
-
-      <section className="flex min-h-[70vh] flex-col overflow-hidden rounded-xl border border-border bg-card">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-5 py-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <img src={emblem} alt="" className="h-9 w-9 shrink-0 rounded-full shadow-glow" />
-            <div className="min-w-0">
-              <h2 className="truncate font-display text-sm tracking-[0.2em] text-chrome">MIDAS AI</h2>
-              <p className="truncate text-xs text-muted-foreground">Studio assistant</p>
-            </div>
-          </div>
-          <span data-testid="ai-status" className="flex shrink-0 items-center gap-2 rounded-full border border-warning/40 bg-warning/10 px-3 py-1 text-xs text-warning">
-            <span className="h-2 w-2 rounded-full bg-warning" /> Not configured
-          </span>
+    <main className="mx-auto min-h-screen max-w-7xl px-5 pt-28 pb-16">
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="eyebrow text-primary-glow">OWNER VAULT · LOCAL ONLY</p>
+          <h1 className="mt-3 font-display text-2xl sm:text-3xl">Midas Production Workspace</h1>
         </div>
-
-        <div className="flex gap-3 border-b border-warning/20 bg-warning/5 px-5 py-3 text-sm text-warning">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-          <p>Preview only: Midas AI isn't connected to an AI service yet. Nothing you type here gets a real AI answer.</p>
+        <img src={emblem} alt="Cosmic Labs emblem" className="h-14 w-14 rounded-full shadow-glow" />
+      </div>
+      {session ? (
+        <Unlocked
+          initial={session}
+          updateEnvelope={setEnvelope}
+          lock={() => {
+            setSession(undefined);
+            setPassword("");
+            setConfirm("");
+          }}
+        />
+      ) : (
+        <div className="mx-auto max-w-xl space-y-6 py-6">
+          <LockKeyhole className="h-9 w-9 text-primary-glow" />
+          <h2 className="font-display text-xl">
+            {envelope ? "Unlock your production vault" : "Create an encrypted local vault"}
+          </h2>
+          <Notice>
+            This is a browser-local vault, not a company login. Files never upload to the site.
+            Anyone with your passphrase and this browser profile can unlock them. Use a private,
+            trusted device. Clearing browser data removes the vault; keep an encrypted backup. Lost
+            passphrases cannot be recovered.
+          </Notice>
+          {ready ? (
+            <form onSubmit={open} className="space-y-4">
+              <Field label="Vault passphrase">
+                <input
+                  required
+                  type="password"
+                  minLength={envelope ? undefined : 12}
+                  autoComplete={envelope ? "current-password" : "new-password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className={inputClass}
+                />
+              </Field>
+              {!envelope && (
+                <Field label="Confirm passphrase">
+                  <input
+                    required
+                    type="password"
+                    autoComplete="new-password"
+                    value={confirm}
+                    onChange={(e) => setConfirm(e.target.value)}
+                    className={inputClass}
+                  />
+                </Field>
+              )}
+              <Button type="submit" disabled={busy}>
+                <UnlockKeyhole />
+                {busy ? "Opening…" : envelope ? "Unlock vault" : "Create vault"}
+              </Button>
+              {!envelope && (
+                <div className="border-t border-border pt-4">
+                  <p className="mb-3 text-sm text-muted-foreground">
+                    To restore, enter your backup’s passphrase above, then choose the encrypted
+                    file. Existing vaults are never overwritten.
+                  </p>
+                  <Button asChild variant="outline" disabled={busy}>
+                    <label className="cursor-pointer">
+                      <Upload />
+                      Restore encrypted backup
+                      <input
+                        type="file"
+                        accept=".json"
+                        className="sr-only"
+                        disabled={busy}
+                        onChange={(e) => {
+                          void restore(e.target.files?.[0]);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                  </Button>
+                </div>
+              )}
+            </form>
+          ) : (
+            <p>Checking local vault…</p>
+          )}
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          <Button variant="outline" onClick={() => setSetup(!setup)}>
+            Connection & privacy requirements
+          </Button>
+          {setup && <ConnectionsPanel />}
         </div>
-
-        <div className="flex-1 space-y-4 overflow-y-auto p-5">
-          {messages.length === 0 && (
-            <div className="py-10 text-center">
-              <p className="text-muted-foreground">Ask Midas about your sound, sessions or mix. Example prompts:</p>
-              <div className="mt-5 flex flex-wrap justify-center gap-2">
-                {suggestions.map((s) => (
-                  <button key={s} onClick={() => send(s)} className="rounded-full border border-border px-4 py-2 text-sm hover:border-primary">
-                    {s}
-                  </button>
+      )}
+    </main>
+  );
+}
+const tabs = ["Brief", "Shots", "Assets", "Motion", "Sound", "Midas", "Connections"] as const;
+type Tab = (typeof tabs)[number];
+function Unlocked({
+  initial,
+  updateEnvelope,
+  lock,
+}: {
+  initial: Session;
+  updateEnvelope: (envelope: Envelope) => void;
+  lock: () => void;
+}) {
+  const [state, setState] = useState(initial.state);
+  const [selected, setSelected] = useState(initial.state.projects[0]?.id ?? "");
+  const [tab, setTab] = useState<Tab>("Brief");
+  const [creating, setCreating] = useState(!initial.state.projects.length);
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState("");
+  const [error, setError] = useState("");
+  const saving = useRef(false);
+  const current = state.projects.find((p) => p.id === selected);
+  async function persist(next: ProductionState) {
+    if (saving.current) throw new Error("Wait for the current save to finish.");
+    saving.current = true;
+    setBusy(true);
+    setError("");
+    setFeedback("");
+    try {
+      const encrypted = await encryptState(next, initial.key, initial.salt);
+      await writeVault(encrypted);
+      setState(next);
+      updateEnvelope(encrypted);
+      setFeedback("Saved to encrypted local vault.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Save failed.");
+      throw e;
+    } finally {
+      saving.current = false;
+      setBusy(false);
+    }
+  }
+  async function save(project: Project) {
+    try {
+      await persist({ projects: state.projects.map((p) => (p.id === project.id ? project : p)) });
+    } catch (e) {
+      throw e;
+    }
+  }
+  // Rejections are shown centrally; panels never imply that failed writes succeeded.
+  const safeSave = async (project: Project) => {
+    await save(project);
+  };
+  async function backup() {
+    try {
+      const encrypted = await encryptState(state, initial.key, initial.salt);
+      downloadFile("cosmic-labs-encrypted-vault.json", JSON.stringify(encrypted));
+      setFeedback("Encrypted backup downloaded. Keep it with your passphrase stored separately.");
+    } catch {
+      setError("Backup export failed. Try again before leaving this device.");
+    }
+  }
+  return (
+    <>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-y border-border py-4">
+        <p className="flex items-center gap-2 text-sm text-success">
+          <ShieldCheck className="h-4 w-4" />
+          Encrypted local vault · unlocked
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" disabled={busy} onClick={() => void backup()}>
+            <Download />
+            Encrypted backup
+          </Button>
+          <Button variant="outline" disabled={busy} onClick={lock}>
+            <LockKeyhole />
+            Lock vault
+          </Button>
+        </div>
+      </div>
+      <Notice>
+        Local device storage only. Reloading or leaving this page locks the vault. Explicitly save
+        your changes before switching projects or tabs. Exports leave the vault as downloaded files.
+        No company accounts, remote storage or AI are connected.
+      </Notice>
+      {error && (
+        <p role="alert" className="my-4 text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      {feedback && (
+        <p role="status" className="my-4 text-sm text-success">
+          {feedback}
+        </p>
+      )}
+      <fieldset
+        disabled={busy}
+        className="mt-8 grid min-w-0 gap-8 lg:grid-cols-[240px_minmax(0,1fr)]"
+      >
+        <aside className="min-w-0">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="eyebrow text-muted-foreground">PROJECTS</h2>
+            <Button
+              variant="ghost"
+              size="icon"
+              title="New project"
+              aria-label="New project"
+              onClick={() => setCreating(!creating)}
+            >
+              <Plus />
+            </Button>
+          </div>
+          <div className="mt-4 grid gap-2">
+            {state.projects.map((p) => (
+              <Button
+                key={p.id}
+                variant={p.id === selected ? "secondary" : "ghost"}
+                className="h-auto justify-start py-3 text-left"
+                onClick={() => {
+                  setSelected(p.id);
+                  setFeedback("");
+                  setError("");
+                  setCreating(false);
+                }}
+              >
+                <span className="min-w-0 whitespace-normal break-words">
+                  {p.name}
+                  <span className="mt-1 block text-xs text-muted-foreground">{p.department}</span>
+                </span>
+              </Button>
+            ))}
+          </div>
+          {creating && (
+            <ProjectCreator
+              save={async (project) => {
+                await persist({ projects: [...state.projects, project] });
+                setSelected(project.id);
+                setCreating(false);
+                setTab("Brief");
+              }}
+            />
+          )}
+        </aside>
+        <section className="min-w-0">
+          {current ? (
+            <>
+              <div className="mb-5">
+                <p className="text-xs text-primary-glow">{current.department}</p>
+                <h2 className="mt-2 break-words font-display text-xl">{current.name}</h2>
+              </div>
+              <div
+                role="tablist"
+                aria-label="Production tools"
+                className="mb-7 flex flex-wrap gap-1 border-b border-border pb-3"
+              >
+                {tabs.map((t) => (
+                  <Button
+                    key={t}
+                    role="tab"
+                    aria-selected={tab === t}
+                    variant={t === tab ? "secondary" : "ghost"}
+                    onClick={() => {
+                      setTab(t);
+                      setFeedback("");
+                      setError("");
+                    }}
+                  >
+                    {t}
+                  </Button>
                 ))}
               </div>
+              <div key={`${current.id}-${tab}`} role="tabpanel">
+                {tab === "Brief" && <BriefPanel project={current} save={safeSave} />}
+                {tab === "Shots" && <ShotsPanel project={current} save={save} />}
+                {tab === "Assets" && <AssetsPanel project={current} save={save} />}
+                {tab === "Motion" && <MotionPanel project={current} save={save} />}
+                {tab === "Sound" && <AssetsPanel project={current} save={save} soundOnly />}
+                {tab === "Midas" && <MidasPanel project={current} save={safeSave} />}
+                {tab === "Connections" && <ConnectionsPanel />}
+              </div>
+            </>
+          ) : (
+            <div className="py-12">
+              <h2 className="font-display text-xl">Your next production starts here.</h2>
+              <p className="mt-4 text-muted-foreground">No projects in this vault.</p>
+              <div className="mt-8">
+                <ConnectionsPanel />
+              </div>
             </div>
           )}
-          {messages.map((m, i) =>
-            m.role === "user" ? (
-              <div key={i} className="ml-auto max-w-[80%] rounded-2xl rounded-br-sm bg-primary px-4 py-2.5 text-primary-foreground">{m.text}</div>
-            ) : (
-              <div key={i} className="max-w-[85%] rounded-lg border border-dashed border-warning/40 px-4 py-2.5 text-sm text-warning">
-                <span className="mb-1 block text-[10px] font-semibold tracking-widest">SYSTEM NOTICE · NOT AN AI REPLY</span>
-                {m.text}
-              </div>
-            ),
-          )}
-        </div>
-
-        <form onSubmit={onSubmit} className="flex gap-2 border-t border-border p-4">
-          <label htmlFor="midas-input" className="sr-only">Message Midas AI</label>
-          <input
-            id="midas-input"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Message Midas AI (preview)…"
-            className="min-w-0 flex-1 rounded-md border border-input bg-background px-4 py-2.5 text-sm outline-hidden focus:border-primary"
-          />
-          <button type="submit" aria-label="Send" className="shrink-0 rounded-md bg-primary px-4 text-primary-foreground hover:bg-primary-glow">
-            <Send className="h-4 w-4" />
-          </button>
-        </form>
-      </section>
-    </main>
+        </section>
+      </fieldset>
+    </>
   );
 }

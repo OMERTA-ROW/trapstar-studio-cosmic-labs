@@ -29,5 +29,7 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Midas AI chat lives in src/routes/workspace.tsx with no backend; it shows a "Not configured" status and system notices instead of replies. Why: user requires unconfigured AI to be clearly distinguished from live functionality.
+- Public department routes share a browser-safe department catalog and page component; no public route reads workspace assets. Why: navigation and private media must remain separate.
+- Production data and imported files are stored only as password-encrypted AES-GCM ciphertext in IndexedDB; decrypted state is session memory and cleared on lock. Why: local workflows must not provision paid services or expose owner files publicly; this is a device vault, not server authentication.
+- Midas stores project-specific human-directed planning worksheets without model calls; motion exports use SVG/PNG/JSON, not simulated video rendering. Why: unsupported AI and rendering must not appear live.
 - Site header/footer are in src/components/site-chrome.tsx, rendered from __root.tsx. Why: single shared layout.

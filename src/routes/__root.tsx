@@ -82,11 +82,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Trapstar Studios" },
-      { name: "description", content: "Trapstar Studios — premium recording, mixing and mastering studio with Midas AI." },
+      { title: "Trapstar Studio Cosmic Labs" },
+      {
+        name: "description",
+        content:
+          "Trapstar Studio Cosmic Labs — digital film, games, animation, motion graphics and original sound design.",
+      },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Trapstar Studios" },
-      { property: "og:description", content: "Trapstar Studios — premium recording, mixing and mastering studio with Midas AI." },
+      { property: "og:title", content: "Trapstar Studio Cosmic Labs" },
+      {
+        property: "og:description",
+        content: "Digital film, games, animation and media production.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -98,7 +105,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@600;800&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@600;800&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,

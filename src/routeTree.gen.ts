@@ -10,11 +10,47 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AnimationVfxRouteImport } from './routes/animation-vfx'
+import { Route as FilmProductionRouteImport } from './routes/film-production'
+import { Route as GameDevelopmentRouteImport } from './routes/game-development'
+import { Route as MarketplaceRouteImport } from './routes/marketplace'
+import { Route as MotionGraphicsRouteImport } from './routes/motion-graphics'
+import { Route as SoundDesignRouteImport } from './routes/sound-design'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnimationVfxRoute = AnimationVfxRouteImport.update({
+  id: '/animation-vfx',
+  path: '/animation-vfx',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FilmProductionRoute = FilmProductionRouteImport.update({
+  id: '/film-production',
+  path: '/film-production',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GameDevelopmentRoute = GameDevelopmentRouteImport.update({
+  id: '/game-development',
+  path: '/game-development',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketplaceRoute = MarketplaceRouteImport.update({
+  id: '/marketplace',
+  path: '/marketplace',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MotionGraphicsRoute = MotionGraphicsRouteImport.update({
+  id: '/motion-graphics',
+  path: '/motion-graphics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SoundDesignRoute = SoundDesignRouteImport.update({
+  id: '/sound-design',
+  path: '/sound-design',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WorkspaceRoute = WorkspaceRouteImport.update({
@@ -25,27 +61,76 @@ const WorkspaceRoute = WorkspaceRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/animation-vfx': typeof AnimationVfxRoute
+  '/film-production': typeof FilmProductionRoute
+  '/game-development': typeof GameDevelopmentRoute
+  '/marketplace': typeof MarketplaceRoute
+  '/motion-graphics': typeof MotionGraphicsRoute
+  '/sound-design': typeof SoundDesignRoute
   '/workspace': typeof WorkspaceRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/animation-vfx': typeof AnimationVfxRoute
+  '/film-production': typeof FilmProductionRoute
+  '/game-development': typeof GameDevelopmentRoute
+  '/marketplace': typeof MarketplaceRoute
+  '/motion-graphics': typeof MotionGraphicsRoute
+  '/sound-design': typeof SoundDesignRoute
   '/workspace': typeof WorkspaceRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/animation-vfx': typeof AnimationVfxRoute
+  '/film-production': typeof FilmProductionRoute
+  '/game-development': typeof GameDevelopmentRoute
+  '/marketplace': typeof MarketplaceRoute
+  '/motion-graphics': typeof MotionGraphicsRoute
+  '/sound-design': typeof SoundDesignRoute
   '/workspace': typeof WorkspaceRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/workspace'
+  fullPaths:
+    | '/'
+    | '/animation-vfx'
+    | '/film-production'
+    | '/game-development'
+    | '/marketplace'
+    | '/motion-graphics'
+    | '/sound-design'
+    | '/workspace'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/workspace'
-  id: '__root__' | '/' | '/workspace'
+  to:
+    | '/'
+    | '/animation-vfx'
+    | '/film-production'
+    | '/game-development'
+    | '/marketplace'
+    | '/motion-graphics'
+    | '/sound-design'
+    | '/workspace'
+  id:
+    | '__root__'
+    | '/'
+    | '/animation-vfx'
+    | '/film-production'
+    | '/game-development'
+    | '/marketplace'
+    | '/motion-graphics'
+    | '/sound-design'
+    | '/workspace'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AnimationVfxRoute: typeof AnimationVfxRoute
+  FilmProductionRoute: typeof FilmProductionRoute
+  GameDevelopmentRoute: typeof GameDevelopmentRoute
+  MarketplaceRoute: typeof MarketplaceRoute
+  MotionGraphicsRoute: typeof MotionGraphicsRoute
+  SoundDesignRoute: typeof SoundDesignRoute
   WorkspaceRoute: typeof WorkspaceRoute
 }
 
@@ -56,6 +141,48 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/animation-vfx': {
+      id: '/animation-vfx'
+      path: '/animation-vfx'
+      fullPath: '/animation-vfx'
+      preLoaderRoute: typeof AnimationVfxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/film-production': {
+      id: '/film-production'
+      path: '/film-production'
+      fullPath: '/film-production'
+      preLoaderRoute: typeof FilmProductionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/game-development': {
+      id: '/game-development'
+      path: '/game-development'
+      fullPath: '/game-development'
+      preLoaderRoute: typeof GameDevelopmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/marketplace': {
+      id: '/marketplace'
+      path: '/marketplace'
+      fullPath: '/marketplace'
+      preLoaderRoute: typeof MarketplaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/motion-graphics': {
+      id: '/motion-graphics'
+      path: '/motion-graphics'
+      fullPath: '/motion-graphics'
+      preLoaderRoute: typeof MotionGraphicsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sound-design': {
+      id: '/sound-design'
+      path: '/sound-design'
+      fullPath: '/sound-design'
+      preLoaderRoute: typeof SoundDesignRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/workspace': {
@@ -70,6 +197,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AnimationVfxRoute: AnimationVfxRoute,
+  FilmProductionRoute: FilmProductionRoute,
+  GameDevelopmentRoute: GameDevelopmentRoute,
+  MarketplaceRoute: MarketplaceRoute,
+  MotionGraphicsRoute: MotionGraphicsRoute,
+  SoundDesignRoute: SoundDesignRoute,
   WorkspaceRoute: WorkspaceRoute,
 }
 export const routeTree = rootRouteImport
