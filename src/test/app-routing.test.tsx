@@ -14,10 +14,16 @@ describe("App routing", () => {
     "/motion-graphics",
     "/sound-design",
     "/marketplace",
-    "/workspace",
+    "/auth",
   ])("provides a real page for %s", (path) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
+  });
+  it("places the workspace under the authenticated layout", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const matches = router.matchRoutes("/workspace");
+    expect(matches.at(-1)?.routeId).toBe("/_authenticated/workspace");
+    expect(matches.some((match) => match.routeId === "/_authenticated")).toBe(true);
   });
   it("matches a page for / instead of falling back to not found", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });

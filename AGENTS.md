@@ -30,7 +30,8 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Public department routes share a browser-safe department catalog and page component; no public route reads workspace assets. Why: navigation and private media must remain separate.
-- Production data and imported files are stored only as password-encrypted AES-GCM ciphertext in IndexedDB; decrypted state is session memory and cleared on lock. Why: local workflows must not provision paid services or expose owner files publicly; this is a device vault, not server authentication.
+- Production data and imported files are stored only as password-encrypted AES-GCM ciphertext in IndexedDB; decrypted state is session memory and cleared on lock. Why: local workflows must not provision remote storage or expose owner files publicly; native owner authentication is a separate gate and never uploads the vault.
+- The workspace lives under the managed authenticated layout and renders only after a requireSupabaseAuth server function verifies the separate owner role. Why: anonymous and non-owner sessions must never reach vault reads, and client-visible role state is not authoritative.
 - Midas stores project-specific human-directed planning worksheets without model calls; motion exports use SVG/PNG/JSON, not simulated video rendering. Why: unsupported AI and rendering must not appear live.
 - Site header/footer are in src/components/site-chrome.tsx, rendered from __root.tsx. Why: single shared layout.
 - Midas research uses a browser-safe typed mission/domain catalog, a separate bounded execution and policy module, and a dedicated workspace panel; optional project research preserves old vaults. Why: solver, authorization and presentation boundaries remain testable without changing production departments.

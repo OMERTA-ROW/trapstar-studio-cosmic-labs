@@ -10,22 +10,33 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AnimationVfxRouteImport } from './routes/animation-vfx'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as FilmProductionRouteImport } from './routes/film-production'
 import { Route as GameDevelopmentRouteImport } from './routes/game-development'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as MotionGraphicsRouteImport } from './routes/motion-graphics'
 import { Route as SoundDesignRouteImport } from './routes/sound-design'
-import { Route as WorkspaceRouteImport } from './routes/workspace'
+import { Route as AuthenticatedWorkspaceRouteImport } from './routes/_authenticated/workspace'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AnimationVfxRoute = AnimationVfxRouteImport.update({
   id: '/animation-vfx',
   path: '/animation-vfx',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FilmProductionRoute = FilmProductionRouteImport.update({
@@ -53,48 +64,53 @@ const SoundDesignRoute = SoundDesignRouteImport.update({
   path: '/sound-design',
   getParentRoute: () => rootRouteImport,
 } as any)
-const WorkspaceRoute = WorkspaceRouteImport.update({
+const AuthenticatedWorkspaceRoute = AuthenticatedWorkspaceRouteImport.update({
   id: '/workspace',
   path: '/workspace',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/animation-vfx': typeof AnimationVfxRoute
+  '/auth': typeof AuthRoute
   '/film-production': typeof FilmProductionRoute
   '/game-development': typeof GameDevelopmentRoute
   '/marketplace': typeof MarketplaceRoute
   '/motion-graphics': typeof MotionGraphicsRoute
   '/sound-design': typeof SoundDesignRoute
-  '/workspace': typeof WorkspaceRoute
+  '/workspace': typeof AuthenticatedWorkspaceRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/animation-vfx': typeof AnimationVfxRoute
+  '/auth': typeof AuthRoute
   '/film-production': typeof FilmProductionRoute
   '/game-development': typeof GameDevelopmentRoute
   '/marketplace': typeof MarketplaceRoute
   '/motion-graphics': typeof MotionGraphicsRoute
   '/sound-design': typeof SoundDesignRoute
-  '/workspace': typeof WorkspaceRoute
+  '/workspace': typeof AuthenticatedWorkspaceRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/animation-vfx': typeof AnimationVfxRoute
+  '/auth': typeof AuthRoute
   '/film-production': typeof FilmProductionRoute
   '/game-development': typeof GameDevelopmentRoute
   '/marketplace': typeof MarketplaceRoute
   '/motion-graphics': typeof MotionGraphicsRoute
   '/sound-design': typeof SoundDesignRoute
-  '/workspace': typeof WorkspaceRoute
+  '/_authenticated/workspace': typeof AuthenticatedWorkspaceRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/animation-vfx'
+    | '/auth'
     | '/film-production'
     | '/game-development'
     | '/marketplace'
@@ -105,6 +121,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/animation-vfx'
+    | '/auth'
     | '/film-production'
     | '/game-development'
     | '/marketplace'
@@ -114,24 +131,27 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/animation-vfx'
+    | '/auth'
     | '/film-production'
     | '/game-development'
     | '/marketplace'
     | '/motion-graphics'
     | '/sound-design'
-    | '/workspace'
+    | '/_authenticated/workspace'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AnimationVfxRoute: typeof AnimationVfxRoute
+  AuthRoute: typeof AuthRoute
   FilmProductionRoute: typeof FilmProductionRoute
   GameDevelopmentRoute: typeof GameDevelopmentRoute
   MarketplaceRoute: typeof MarketplaceRoute
   MotionGraphicsRoute: typeof MotionGraphicsRoute
   SoundDesignRoute: typeof SoundDesignRoute
-  WorkspaceRoute: typeof WorkspaceRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -143,11 +163,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/animation-vfx': {
       id: '/animation-vfx'
       path: '/animation-vfx'
       fullPath: '/animation-vfx'
       preLoaderRoute: typeof AnimationVfxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/film-production': {
@@ -185,25 +219,37 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SoundDesignRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/workspace': {
-      id: '/workspace'
+    '/_authenticated/workspace': {
+      id: '/_authenticated/workspace'
       path: '/workspace'
       fullPath: '/workspace'
-      preLoaderRoute: typeof WorkspaceRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedWorkspaceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedWorkspaceRoute: typeof AuthenticatedWorkspaceRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedWorkspaceRoute: AuthenticatedWorkspaceRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AnimationVfxRoute: AnimationVfxRoute,
+  AuthRoute: AuthRoute,
   FilmProductionRoute: FilmProductionRoute,
   GameDevelopmentRoute: GameDevelopmentRoute,
   MarketplaceRoute: MarketplaceRoute,
   MotionGraphicsRoute: MotionGraphicsRoute,
   SoundDesignRoute: SoundDesignRoute,
-  WorkspaceRoute: WorkspaceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

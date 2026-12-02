@@ -10,3 +10,9 @@
 - [x] Encrypted experiment versions, real bounded rigid-body runs, external evidence and regression benchmarks.
 - [x] Scoped asset context, persistent tasks, approved local workflows, reviewed reusable package exports.
 - [x] Verify local workflows, authorization boundaries, compatibility and mobile layouts; document exact external blockers.
+
+# Native owner workspace access
+- [x] Enable Lovable Cloud email sign-in; disable public sign-up and anonymous users.
+- [x] Add separate owner roles and server-verified workspace authorization without profile data.
+- [x] Preserve the encrypted local vault unchanged inside the authorized workspace.
+- [ ] Owner completes manual account creation and owner-role enrollment, then performs first real sign-in.

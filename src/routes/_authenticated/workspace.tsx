@@ -1,4 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { LockKeyhole, UnlockKeyhole, Download, Upload, Plus, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,8 +27,10 @@ import {
 import { downloadFile, type ProductionState, type Project } from "@/lib/production";
 import emblem from "@/assets/trapstar-emblem-sm.png";
 import { SimulationWorkspace } from "@/components/simulation-workspace";
+import { SignOutButton } from "@/components/auth-session";
+import { getOwnerWorkspaceAccess } from "@/lib/owner-auth.functions";
 
-export const Route = createFileRoute("/workspace")({
+export const Route = createFileRoute("/_authenticated/workspace")({
   head: () => ({
     meta: [
       { title: "Private Midas Production & Simulation Workspace | Trapstar Studio Cosmic Labs" },
@@ -46,8 +50,57 @@ export const Route = createFileRoute("/workspace")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: Workspace,
+  component: WorkspaceAccessGate,
 });
+
+function WorkspaceAccessGate() {
+  const checkAccess = useServerFn(getOwnerWorkspaceAccess);
+  const access = useQuery({
+    queryKey: ["owner-workspace-access"],
+    queryFn: () => checkAccess(),
+    retry: false,
+    gcTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
+  });
+
+  if (access.isPending) {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-5 pt-28 pb-16">
+        <LockKeyhole className="h-9 w-9 text-primary-glow" />
+        <h1 className="mt-5 font-display text-2xl">Verifying owner authorization</h1>
+        <p className="mt-3 text-sm text-muted-foreground">
+          The encrypted local vault remains closed during this server check.
+        </p>
+      </main>
+    );
+  }
+
+  if (access.isError) {
+    const denied = access.error instanceof Response && access.error.status === 403;
+    return (
+      <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-5 pt-28 pb-16">
+        <LockKeyhole className="h-9 w-9 text-primary-glow" />
+        <h1 className="mt-5 font-display text-2xl">
+          {denied ? "Owner authorization required" : "Authorization could not be verified"}
+        </h1>
+        <p role="alert" className="mt-4 text-sm leading-6 text-muted-foreground">
+          {denied
+            ? "This signed-in account does not have the owner role. No vault data was read or changed."
+            : "The server could not confirm owner access. No vault data was read or changed. Check your connection and try again."}
+        </p>
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <SignOutButton />
+          <Button asChild variant="outline">
+            <Link to="/">Return to public studio</Link>
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
+  return <Workspace />;
+}
 
 type Session = { key: CryptoKey; salt: string; state: ProductionState };
 function Workspace() {
@@ -306,7 +359,7 @@ function Unlocked({
       <Notice>
         Local device storage only. Reloading or leaving this page locks the vault. Explicitly save
         your changes before switching projects or tabs. Exports leave the vault as downloaded files.
-        No company accounts, remote storage or AI are connected.
+        Native owner sign-in is connected. No remote storage or AI is connected.
       </Notice>
       {error && (
         <p role="alert" className="my-4 text-sm text-destructive">

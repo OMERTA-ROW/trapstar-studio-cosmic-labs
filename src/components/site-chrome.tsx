@@ -4,6 +4,7 @@ import { useState } from "react";
 import emblem from "../assets/trapstar-emblem-sm.png";
 import { departments } from "@/lib/production";
 import { Button } from "./ui/button";
+import { SignOutButton, useAuthSession } from "./auth-session";
 
 export function Logo() {
   return (
@@ -25,6 +26,7 @@ export function Logo() {
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const { user, ready } = useAuthSession();
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3">
@@ -43,12 +45,24 @@ export function SiteHeader() {
               {d.title.replace("Digital Asset ", "")}
             </Link>
           ))}
-          <Link
-            to="/workspace"
-            className="rounded-md border border-primary/60 px-3 py-2 text-foreground hover:bg-primary/15"
-          >
-            Private workspace
-          </Link>
+          {ready && user ? (
+            <>
+              <Link
+                to="/workspace"
+                className="rounded-md border border-primary/60 px-3 py-2 text-foreground hover:bg-primary/15"
+              >
+                Owner workspace
+              </Link>
+              <SignOutButton />
+            </>
+          ) : (
+            <Link
+              to="/auth"
+              className="rounded-md border border-primary/60 px-3 py-2 text-foreground hover:bg-primary/15"
+            >
+              Owner sign in
+            </Link>
+          )}
         </nav>
         <Button
           variant="outline"
@@ -68,9 +82,18 @@ export function SiteHeader() {
               {d.title}
             </Link>
           ))}
-          <Link onClick={() => setOpen(false)} to="/workspace" className="py-2 text-primary-glow">
-            Private Midas Production Workspace
-          </Link>
+          {ready && user ? (
+            <>
+              <Link onClick={() => setOpen(false)} to="/workspace" className="py-2 text-primary-glow">
+                Private Midas Production Workspace
+              </Link>
+              <SignOutButton className="justify-start px-0" />
+            </>
+          ) : (
+            <Link onClick={() => setOpen(false)} to="/auth" className="py-2 text-primary-glow">
+              Owner sign in
+            </Link>
+          )}
         </nav>
       )}
     </header>

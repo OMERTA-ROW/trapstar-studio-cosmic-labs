@@ -974,10 +974,10 @@ export function ConnectionsPanel() {
           next: "Direct camera control requires your camera model, supported SDK/protocol and a trusted local ingest bridge. Do not enter camera credentials here.",
         },
         {
-          name: "Secure footage storage & team access",
+          name: "Owner sign-in & secure footage storage",
           local:
-            "Encrypted local vault with manual encrypted backups. No accounts or cross-device sync.",
-          next: "Approve Lovable Cloud usage first, then configure owner-only sign-in, private storage, per-owner access rules and short-lived download links. Cloud usage can incur charges.",
+            "Native owner sign-in and server-verified owner authorization are connected. The encrypted vault remains local with manual encrypted backups; no remote footage storage or cross-device sync.",
+          next: "Remote footage storage requires a separately approved private bucket, per-owner storage rules and short-lived download links. No local files are uploaded by owner sign-in.",
         },
         {
           name: "Midas AI",
